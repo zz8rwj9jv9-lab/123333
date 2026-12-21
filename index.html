@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235946c7'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'%3EAl%3C/text%3E%3C/svg%3E">
+<title>氧化铝生产习题互动练习</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2939;background:#f5f7fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:920px;margin:0 auto;padding:32px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1{font-size:clamp(23px,4vw,32px);margin:0;letter-spacing:-.03em}.sub{color:#667085;margin:8px 0 0}
+.badge{border:1px solid #d0d5dd;border-radius:99px;background:white;padding:8px 12px;color:#475467;font-size:13px;white-space:nowrap}
+.panel,.card{background:white;border:1px solid #e4e7ec;border-radius:18px;box-shadow:0 6px 24px #1018280a}
+.panel{padding:18px 20px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+select,button,textarea,input{font:inherit}select{border:1px solid #d0d5dd;border-radius:10px;padding:11px 38px 11px 12px;background:white;color:#1d2939;max-width:100%}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stats{color:#667085;font-size:14px;text-align:right}.progress{height:7px;background:#eaecf0;border-radius:9px;overflow:hidden;grid-column:1/-1}.bar{height:100%;width:0;background:#6955d8;transition:width .2s}
+.card{padding:clamp(20px,4vw,34px);min-height:360px}.meta{color:#6955d8;font-size:14px;font-weight:650;margin-bottom:16px}
+.question{font-size:21px;line-height:1.6;margin:0 0 22px;white-space:pre-wrap}.options{display:grid;gap:10px}
+.option{display:flex;gap:12px;align-items:flex-start;border:1px solid #eaecf0;border-radius:12px;padding:13px 15px;cursor:pointer;line-height:1.45}
+.option:hover{border-color:#9b8bea;background:#faf9ff}.option input{margin-top:4px;accent-color:#6955d8}
+textarea{resize:vertical;min-height:125px;width:100%;border:1px solid #d0d5dd;border-radius:12px;padding:14px;line-height:1.6}
+.hint{color:#667085;font-size:14px;line-height:1.55;margin-top:12px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{color:white;background:#5946c7}.primary:hover{background:#4636a8}.secondary{background:#f2f4f7;color:#344054}.secondary:hover{background:#e4e7ec}
+.result{margin-top:22px;border-radius:12px;padding:16px;line-height:1.65;display:none}.result.show{display:block}.result.good{background:#ecfdf3;color:#05603a}.result.bad{background:#fff4ed;color:#9a3412}.result.neutral{background:#eff8ff;color:#1849a9}.result strong{display:block;margin-bottom:5px}
+.footer{margin-top:16px;display:flex;justify-content:space-between;align-items:center;color:#667085;font-size:13px;gap:12px;flex-wrap:wrap}
+.hidden{display:none!important}.summary{padding:10px 0}.summary h2{margin-top:0}.summary-row{border-top:1px solid #eaecf0;padding:14px 0;line-height:1.55}.summary-row button{margin-top:8px}
+@media(max-width:600px){.wrap{padding:22px 14px 40px}header{align-items:flex-start;flex-direction:column}.panel{grid-template-columns:1fr}.stats{text-align:left}.question{font-size:18px}.card{min-height:300px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div><h1>氧化铝生产 · 互动习题</h1><p class="sub">逐题作答，提交后自动批改并查看解析。进度会保存在本机浏览器。</p></div>
+    <span class="badge">离线可用 · 不上传答案</span>
+  </header>
+  <section class="panel" aria-label="练习设置">
+    <div class="controls"><label for="setSelect">题目：</label><select id="setSelect"></select><button id="restart" class="secondary">重新练习</button><button id="openWrong" class="secondary">错题本（0）</button></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </section>
+  <section class="card" id="quiz">
+    <div class="meta" id="meta"></div>
+    <h2 class="question" id="question"></h2>
+    <div id="answerArea"></div>
+    <div class="hint" id="hint"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <div class="actions">
+      <button id="prev" class="secondary">← 上一题</button>
+      <div class="controls"><button id="check" class="primary">提交答案</button><button id="next" class="secondary">下一题 →</button></div>
+    </div>
+  </section>
+  <section class="card hidden" id="summary"></section>
+  <section class="card hidden" id="wrongBook"></section>
+  <div class="footer"><span>客观题按标准答案判分；简答题按要点提示自查。</span><span>快捷键：← / → 切题，Enter 提交</span></div>
+</main>
+<script>
+// [题型, 题干, 选项, 标准答案, 解析/参考要点, 可接受答案/关键词]
+const sets = [
+{name:"习题课（二）原题版", q:[
+["单选","晶种分解是精液在降温、添加晶种、搅拌条件下分解，结晶析出（ ）的过程。",["含水铝硅酸钠","含水铝硅酸钙","氧化铝","氢氧化铝"],3,"晶种分解使铝酸钠溶液中的氧化铝以氢氧化铝晶体形式析出。"],
+["单选","赤泥的沉降性能以（ ）表示。",["沉降速度","压缩液固比","沉淀高百分比","底流液固比"],0,"沉降速度是反映赤泥颗粒沉降快慢的直接指标。"],
+["单选","衡量混矿作业的质量标准是（ ）。",["铝硅比","碱比","铝土矿的矿物类型","钙比"],0,"混矿通常通过调节铝硅比使入厂矿石质量稳定。"],
+["单选","在氧化铝生产中，一般都采用（ ）来完成蒸发作业。",["自蒸发设备","冷凝设备","赤泥浓缩设备","真空蒸发设备"],3,"多效真空蒸发可降低溶液沸点并利用蒸汽热量完成蒸发。"],
+["单选","为了生产砂状氧化铝，氢氧化铝的焙烧一般在（ ）℃左右。",["900～1300","950～1100","280～900","450～900"],1,"砂状氧化铝通常采用适宜的高温焙烧条件，常见范围约为950～1100℃。"],
+["单选","分解过程中影响氢氧化铝粒度的主要因素是（ ）。",["苛性比值","分解率","分解温度","搅拌速度"],3,"搅拌强度会影响晶种悬浮、颗粒碰撞与附聚，进而显著影响产品粒度。"],
+["单选","铝电解用氧化铝中主要含有（ ）。",["α-Al₂O₃ 和 β-Al₂O₃","α-Al₂O₃ 和 δ-Al₂O₃","β-Al₂O₃ 和 γ-Al₂O₃","α-Al₂O₃ 和 γ-Al₂O₃"],3,"电解用工业氧化铝主要为γ型过渡氧化铝，并含有一定比例的α型。"],
+["单选","立盘过滤机结构紧凑、占地面积小，其特点还有（ ）。",["产能低，指标差","集分离、洗涤为一体","产能高、自动化程度高、操作简单","氢氧化铝的附水指标小"],2,"立盘过滤机连续作业、自动化程度较高，具有生产能力大、操作方便等特点。"],
+["单选","晶种分解时，一定成分的铝酸钠溶液，随温度降低，其（ ）。",["稳定性增加","分解速度降低","过饱和程度增加","分解率降低"],2,"降温会降低氧化铝在溶液中的平衡溶解能力，使过饱和度增加，促进析出。"],
+["单选","在蒸发过程中，加热室内的加热蒸汽冷凝成水时（ ）。",["吸收热量","放出热量","即不放热也不吸热","无法判断"],1,"蒸汽冷凝为液态水会释放汽化潜热，将热量传给溶液。"],
+["单选","导致蒸发器传热系数降低的主要原因是（ ）。",["管壁结疤","真空度升高","蒸汽压力波动","溶液浓度变化"],0,"管壁结疤形成额外热阻，是传热系数下降的常见主要原因。"],
+["单选","碱法生产氧化铝过程中，铝酸钠溶液的制备方法为（ ）。",["碳酸化分解","晶种分解","溶出","碳分或种分"],2,"铝土矿中的氧化铝在苛性碱溶液中溶出，生成铝酸钠溶液。"],
+["单选","氧化铝厂电收尘爆炸的主要原因之一是可燃物或可燃气体在收尘器中积存后遇到点火源。空格应选（ ）。",["不知什么原因","氧气过多","温度改变","可燃物或可燃气体在收尘器中积存"],3,"燃烧不完全产生可燃物，积聚后遇电晕放电或高温可能引发爆炸。"],
+["单选","拜耳法生产氧化铝过程中，为了消除钛的影响，有时也在矿石中配入（ ）。",["碱粉","液碱","石灰","白煤"],2,"加入石灰可与钛组分反应生成较稳定的含钙化合物，减轻钛的影响。"],
+["单选","烧结法精液成分 Al₂O₃：122.98 g/L，Nₖ：108.37 g/L，Nₛ：24.13 g/L，溶液的全碱浓度 N_T 为（ ）g/L。",["132.50","140.47","241.35","130.47"],0,"按题目常用口径，全碱浓度 N_T=Nₖ+Nₛ=108.37+24.13=132.50 g/L。"],
+["单选","晶种分解过程中添加晶种的成分是（ ）。",["Al₂O₃","Al(OH)₃","Na₂SiO₃","含水铝硅酸钠"],1,"晶种是氢氧化铝颗粒，提供晶体生长表面。"],
+["单选","拜耳法粗液精制的目的是（ ）。",["使铝酸钠溶液中的 SiO₂ 转变为溶解度小的固相物质沉淀析出","液固分离，降低溶液中的浮游物含量","让铝酸钠溶液分解析出氢氧化铝","提高氧化铝和氧化钠的净溶出率"],0,"粗液精制/脱硅的核心是使溶解硅转化为难溶含硅固相并分离。"],
+["单选","拜耳法压煮矿浆（高压溶出矿浆）稀释采用（ ）。",["热水","冷水","赤泥洗液","种分母液"],2,"通常用赤泥洗液稀释，以回收洗液中的碱和氧化铝并兼顾流程热量。"],
+["单选","铝酸钠溶液晶种分解过程添加晶种的作用是（ ）。",["提高溶液的硅量指数","提高溶液的稳定性","提供现成的结晶核心","提高分解原液的浓度"],2,"晶种提供异相成核和晶体生长的表面。"],
+["单选","赤泥沉降、洗涤所用的设备是（ ）。",["真空过滤机","平盘过滤机","立盘过滤机","沉降槽"],3,"赤泥浆液主要在沉降槽中进行沉降分离和多级洗涤。"],
+["单选","拜耳溶出矿浆稀释的作用不包括（ ）。",["便于沉降分离","进一步脱硅","降低溶出液温度","增加溶液稳定性"],3,"稀释主要改善沉降分离、促进脱硅并调节温度；提高稳定性不是其主要目的。"],
+["单选","矿石的铝硅比越高，则氧化铝的理论溶出率（ ）。",["越高","越低","不变","二者无关"],0,"铝硅比高意味着相对有害硅含量较低，理论上可获得较高氧化铝回收率。"],
+["单选","NaOH 浓度越高，则铝酸钠溶液的不饱和度（ ）。",["越大","越小","不变","无关"],0,"在其他条件一定时，碱浓度提高可增加氧化铝溶解能力，溶液相对不饱和度增大。"],
+["单选","为了保证氧化铝生产中的化学反应充分而快速进行，各种物料必须进行（ ）。",["磨细并混合均匀","不均匀混合","磨细但不混合均匀","混合但不用磨细"],0,"增大反应接触面积并使物料均匀接触，有利于反应充分、快速进行。"],
+["单选","球在磨机内旋转所产生的离心力等于球重时的速度称为（ ）。",["理想转速","临界转速","相对转速","实际转速"],1,"临界转速时球体随筒体作近似圆周运动，不再有效抛落。"],
+["单选","赤泥浆液是由（ ）组成的悬浮液。",["熟料与苛性碱溶液","赤泥与碳酸钠溶液","赤泥与苛性碱溶液","赤泥与铝酸钠溶液"],2,"赤泥浆液是固体赤泥颗粒悬浮在含苛性碱的液相中。"],
+["单选","红土型三水铝石溶出温度为（ ）。",["145℃","200℃","260℃","240℃"],0,"三水铝石型矿石较易溶出，工业溶出温度常在约145℃这一量级。"],
+["单选","工业氧化铝中所含的化学杂质主要有（ ）。",["SiO₂、Fe₂O₃、H₂O 和灼减","SiO₂、Fe₂O₃、Na₂O 和灼减","SiO₂、Fe₂O₃、P₂O₅ 和 H₂O","TiO₂、Fe₂O₃、H₂O 和灼减"],1,"工业氧化铝常见化学杂质包括SiO₂、Fe₂O₃、Na₂O及灼减等。"],
+["单选","铝酸钠溶液 Al₂O₃=120.9 g/L，SiO₂=0.32 g/L，Nₖ=94.6 g/L，N_T=103.4 g/L，则苛性比值 αₖ 为（ ）。",["1.81","1.41","377.81","1.38"],3,"按该课程题目采用的苛性比计算口径，代入给定氧化铝与苛性碱数据，结果约为1.38；注意不同教材对浓度单位/定义的写法可能不同。"],
+["单选","下列在拜耳法生产中耗时最长的工序是（ ）。",["溶出工序","沉降工序","种分工序","蒸发工序"],2,"晶种分解需要较长时间使氢氧化铝晶体成核、长大并达到目标分解率。"]
+]},
+{name:"习题 五",q:[
+["填空","铝是地壳中含量最多的金属元素，约占地壳总质量的＿＿%，在地壳所有元素中居第＿＿位。",null,"8.1%，3","地壳中铝约占8.1%，含量仅次于氧和硅，居第三位。",["8.1,3","8.23%,3","8.23，3","8.1，3"]],
+["填空","氧化铝的化学式为＿＿＿＿。",null,"Al₂O₃","氧化铝由铝和氧构成，化学式为Al₂O₃。",["al2o3","al₂o₃"]],
+["填空","铝土矿按主要含铝矿物可分为三水铝石型、一水软铝石型和＿＿＿＿型。",null,"一水硬铝石","三类主要水合氧化铝矿物为三水铝石、一水软铝石和一水硬铝石。",["一水硬铝石型","硬铝石"]],
+["填空","衡量铝土矿质量优劣的重要指标是＿＿＿＿，常用符号A/S表示。",null,"铝硅比","A/S为Al₂O₃与SiO₂的质量含量之比。",["铝硅比","al/sio2比"]],
+["填空","氧化铝生产的主要方法有拜耳法、＿＿＿＿和联合法。",null,"烧结法","三种主要路线为拜耳法、烧结法和联合法。",["烧结法"]],
+["填空","拜耳法的两个核心过程是铝土矿的高压＿＿＿＿和铝酸钠溶液的晶种＿＿＿＿。",null,"溶出；分解","拜耳法先在高压碱液中溶出氧化铝，再通过晶种分解析出氢氧化铝。",["高压溶出,晶种分解","溶出,分解"]],
+["填空","拜耳法溶出后排出的含氧化铁、呈红色的固体残渣称为＿＿＿＿。",null,"赤泥","赤泥是铝土矿溶出后分离出的不溶残渣。",["赤泥"]],
+["单选","目前世界上生产氧化铝最主要、应用最广泛的方法是（ ）。",["烧结法","拜耳法","酸法","电热法"],1,"拜耳法流程较成熟，适用于高铝硅比矿石，是世界主流工艺。"],
+["单选","三水铝石的化学式可表示为（ ）。",["Al(OH)₃","AlO(OH)","Al₂O₃","NaAlO₂"],0,"三水铝石为Al(OH)₃。"],
+["单选","拜耳法处理高铝硅比铝土矿时，氧化铝主要溶解进入（ ）。",["水","苛性碱溶液","石灰乳","硫酸溶液"],1,"拜耳法以苛性钠溶液为介质，使氧化铝转化为可溶铝酸钠。"],
+["单选","晶种分解时，向铝酸钠溶液中加入的晶种是（ ）。",["氧化铝","氢氧化铝","铝土矿","石灰石"],1,"晶种为氢氧化铝颗粒。"],
+["单选","铝土矿中最主要、危害最大的杂质是（ ）。",["二氧化硅","氧化钙","氧化镁","氧化钾"],0,"二氧化硅会消耗碱并造成氧化铝损失，形成含硅渣。"],
+["单选","氧化铝的熔点约为（ ）。",["660℃","1000℃","2050℃","3000℃"],2,"氧化铝熔点约2050℃。"],
+["单选","拜耳法中实现铝土矿溶出的主要设备是（ ）。",["回转窑","高压溶出机组","分解槽","蒸发器"],1,"高压溶出机组提供所需温度、压力和停留时间。"],
+["单选","铝硅比（A/S）指铝土矿中（ ）。",["铝与硅的原子个数比","Al₂O₃与SiO₂的质量含量之比","硅与铝的质量比","铝土矿与硅石的质量比"],1,"A/S按Al₂O₃与SiO₂质量含量之比计算。"],
+["单选","烧结法更适合处理哪类铝土矿？",["高铝硅比、易溶出的三水铝石","低铝硅比、难溶出的一水硬铝石","纯氧化铝","不含硅的铝土矿"],1,"烧结法适应低铝硅比、拜耳法经济性较差的矿石。"],
+["单选","关于电解铝用氧化铝，正确的是（ ）。",["氧化铝是电解铝生产的原料","氧化铝在电解中只作催化剂","氧化铝与电解铝无关","氧化铝必须先变成金属铝才能使用"],0,"氧化铝在电解槽中溶解于冰晶石系电解质，是炼铝原料。"],
+["判断","拜耳法流程短、产品质量好、成本较低，是当前氧化铝生产的主导方法。",["正确","错误"],0,"对高铝硅比矿石，拜耳法具有流程和经济优势。"],
+["判断","铝是地壳中含量最多的金属元素。",["正确","错误"],0,"铝是地壳中含量最多的金属元素。"],
+["判断","一水硬铝石比三水铝石结晶更致密，因此溶出更困难，需要更高温度和碱浓度。",["正确","错误"],0,"一水硬铝石结构更稳定，通常比三水铝石难溶出。"],
+["判断","一般来说，铝土矿的铝硅比越高，其质量越好。",["正确","错误"],0,"铝硅比高通常意味着有害硅较少，矿石经济价值较高。"],
+["判断","晶种分解只是水分蒸发的物理过程，没有发生化学反应。",["正确","错误"],1,"铝酸钠发生分解反应，生成氢氧化铝和苛性碱，并非单纯蒸发。"],
+["判断","赤泥量大且呈碱性，应妥善堆存并积极开展综合利用，不能随意排放。",["正确","错误"],0,"赤泥具有强碱性，需安全堆存、处理并推进资源化利用。"],
+["判断","烧结法生料配料时通常需要加入石灰石（或石灰）和纯碱。",["正确","错误"],0,"钙质料和碱质料参与烧结反应，配入石灰石/石灰和纯碱。"],
+["判断","氧化铝是两性氧化物，既能与强酸反应，也能与强碱反应。",["正确","错误"],0,"Al₂O₃具有两性。"],
+["判断","拜耳法流程中，分解后的母液经蒸发浓缩后返回配料，实现循环使用。",["正确","错误"],0,"母液经蒸发调节水量和碱浓度后返回流程循环。"],
+["判断","氧化铝除用于电解铝外，还可用于陶瓷、耐火材料、磨料等领域。",["正确","错误"],0,"氧化铝具有高熔点、高硬度和化学稳定性，可用于多种工业领域。"],
+["简答","简述拜耳法生产氧化铝的基本原理，即两个核心过程分别是什么。",null,"先用苛性钠溶液高压溶出铝土矿中的氧化铝，得到铝酸钠溶液；再加入氢氧化铝晶种并降温搅拌，使氢氧化铝析出。母液循环使用。","参考答案：①高压溶出：氧化铝进入苛性碱液形成铝酸钠；②晶种分解：铝酸钠溶液析出Al(OH)₃；母液蒸发后循环。"],
+["简答","氧化铝有哪些主要用途？请至少写出三点。",null,"电解炼铝原料；陶瓷；耐火材料；磨料；催化剂或吸附剂。","参考答案至少列出三项：电解铝原料、陶瓷、耐火材料、磨料、催化剂/吸附剂等。"],
+["简答","铝土矿中的二氧化硅杂质为什么被称为最主要、最有害的杂质？",null,"二氧化硅会与苛性碱反应并形成含钠硅酸盐/含水铝硅酸钠，消耗碱；同时会结合、损失氧化铝，增加赤泥量并影响沉降和产品质量。","参考答案要点：消耗苛性碱；与氧化铝形成含硅固相造成氧化铝损失；增加渣量、影响流程和产品。"],
+["计算","某铝土矿中Al₂O₃含量60%，SiO₂含量6%，求铝硅比A/S。",null,"10","A/S=Al₂O₃质量含量÷SiO₂质量含量=60÷6=10。",["10","10.0","10:1"]],
+["流程","补全拜耳法：破碎、配料→＿＿→赤泥分离洗涤→＿＿→晶种分解→氢氧化铝分离洗涤→＿＿→成品氧化铝；母液经＿＿后返回。",null,"高压溶出；脱硅（粗液精制）；焙烧（煅烧）；蒸发","流程依次为矿浆制备/溶出、赤泥分离洗涤、脱硅、晶种分解、氢氧化铝分离洗涤、焙烧；母液经蒸发后循环。",["溶出,脱硅,焙烧,蒸发","高压溶出,脱硅,焙烧,蒸发"]]
+]},
+{name:"习题课（四）原题版",q:[
+["简答","名词解释：αₖ（苛性比值）。",null,"铝酸钠溶液中苛性氧化钠与氧化铝的摩尔比（按课程规定的浓度口径计算）。","参考：反映溶液苛性碱与氧化铝相对含量的比值；应注明所用定义/单位口径。",["苛性比","摩尔比"]],
+["简答","名词解释：铝酸钠溶液的硅量指数。",null,"溶液中氧化铝含量与二氧化硅含量的比值，常写作Al₂O₃/SiO₂。","参考：铝酸钠溶液中Al₂O₃与SiO₂含量的比值，用以表征溶液含硅水平。",["al2o3","sio2","氧化铝","二氧化硅"]],
+["简答","名词解释：预脱硅率。",null,"预脱硅过程中被脱除的SiO₂量占原料浆（或溶液）中SiO₂总量的百分数。","参考：预脱除的二氧化硅量/脱硅前二氧化硅量×100%。",["二氧化硅","百分数"]],
+["简答","名词解释：赤泥。",null,"铝土矿经碱法溶出后，分离出的不溶性固体残渣。","参考：氧化铝生产中铝土矿溶出后产生的含铁等不溶物残渣，通常呈红色且带碱。",["溶出","残渣"]],
+["简答","名词解释：晶种分解。",null,"在铝酸钠溶液中加入氢氧化铝晶种并搅拌、降温，使溶液分解并析出氢氧化铝的过程。","参考答案需包含：铝酸钠溶液、加入Al(OH)₃晶种、析出氢氧化铝。",["铝酸钠","晶种","氢氧化铝"]],
+["简答","名词解释：理论溶出率。",null,"按矿石中可溶氧化铝理论上能够溶出的量计算的溶出率，通常不计实际操作损失。","参考：理论可溶出氧化铝量相对于矿石中氧化铝总量的比例；课程具体定义以教材为准。",["理论","氧化铝"]],
+["简答","名词解释：氧化铝的分解率。",null,"晶种分解过程中从铝酸钠溶液析出的氧化铝量占分解前溶液中可析出氧化铝量的百分比。","参考：分解析出Al₂O₃量/分解前可析出Al₂O₃量×100%。",["析出","氧化铝","百分比"]],
+["简答","名词解释：分解槽的单位产能。",null,"单位有效容积、单位时间内分解槽产出的氢氧化铝（或折算氧化铝）量。","参考：单位槽容、单位时间的产品产量，常用kg/(m³·h)等表示。",["单位","容积","时间","产量"]],
+["简答","为什么三水铝石型铝土矿中的石英会直接进入赤泥，而一水铝石型矿中的石英会以含水铝硅酸钠进入赤泥？",null,"三水铝石矿通常在较低溶出温度下处理，石英反应较慢而基本不溶，随赤泥排出；一水铝石矿需较高温度，石英与苛性钠、铝酸钠反应生成含水铝硅酸钠，进入赤泥。","参考要点：不同溶出温度/条件；低温下石英基本不反应；高温下与碱和铝酸钠反应生成含水铝硅酸钠。",["温度","石英","含水铝硅酸钠"]],
+["简答","SiO₂溶出时的危害有哪些？",null,"消耗苛性碱；与铝酸钠反应生成含水铝硅酸钠并造成氧化铝损失；增加赤泥量、影响沉降和过滤；可能结疤、影响设备运行。","参考要点包括碱损失、氧化铝损失、赤泥增量/沉降变差和结疤。",["碱","氧化铝","赤泥"]],
+["简答","按照物理性质划分，氧化铝可以分为哪几种？",null,"砂状氧化铝、中间状氧化铝和粉状氧化铝。","按物理形态可分为砂状、中间状、粉状（面粉状）氧化铝。",["砂状","中间状","粉状"]],
+["简答","影响铝酸钠溶液稳定性的因素有什么？",null,"氧化铝浓度/过饱和度、苛性碱浓度或苛性比、温度、杂质含量及晶种/固体颗粒等。","参考答案应指出溶液组成与温度是主要因素；过饱和度增大、降温、晶种存在通常促进分解。",["浓度","温度","苛性","过饱和"]],
+["简答","拜耳法溶出的目的是什么？",null,"使铝土矿中的氧化铝选择性溶入苛性钠溶液，形成铝酸钠溶液，同时尽量让杂质留在固相。","参考答案包括：氧化铝进入碱液形成铝酸钠；不溶杂质留在赤泥。",["氧化铝","铝酸钠","苛性"]],
+["简答","影响溶出的主要因素有哪些？",null,"溶出温度、压力、时间、苛性碱浓度/苛性比、矿石矿物组成与粒度、液固比及搅拌等。","可列出温度、碱浓度、时间、矿石性质/粒度、液固比等主要因素。",["温度","碱","时间","矿石"]],
+["简答","溶出后矿浆稀释的作用是什么？",null,"降低矿浆温度和浓度、调整液固比以利于赤泥沉降分离，并促进脱硅；还可利用洗液回收碱和氧化铝。","参考要点：降温、改善沉降分离、促进脱硅、回收碱和氧化铝。",["降温","沉降","脱硅"]],
+["计算","某批混合矿含Al₂O₃ 72%、SiO₂ 8%、Fe₂O₃ 10%、TiO₂ 2%，石灰CaO含量88%。(1)只考虑用石灰去除TiO₂，理论最小石灰量W是多少？",null,"按CaO与TiO₂生成CaTiO₃的1:1摩尔比：每100 kg矿含TiO₂ 2 kg，理论纯CaO=2×56.08/79.87≈1.40 kg；石灰量W=1.40/0.88≈1.59 kg/100 kg矿，即矿量的约1.59%。","计算示例按CaO:TiO₂=1:1摩尔计，W=矿石量×TiO₂质量分数×(56.08/79.87)÷0.88。不同教材若规定不同反应系数，应以课堂公式为准。",["1.59","1.6"]],
+["计算","(承上)考虑石灰其他作用，按钙钛摩尔比为2计算石灰加入量W。",null,"钙钛摩尔比2时，纯CaO量约为2×1.40=2.80 kg/100 kg矿；折算88% CaO石灰，W≈2.80/0.88=3.18 kg/100 kg矿。","将(1)的理论CaO需求按钙钛摩尔比乘2，再除以石灰中CaO质量分数88%。",["3.18","3.2"]],
+["计算","(承上)若规定石灰加入量为矿石量的8%，每100 kg矿需要配入多少石灰？",null,"8 kg石灰/100 kg矿石。","石灰总量=矿石量×8%。若以100 kg矿石为基准，加入8 kg。",["8","8kg"]],
+["计算","分解母液αₖ₁=3.40，分解精液αₖ₂=1.48，分解精液Al₂O₃浓度138 kg/m³，时间38 h。计算分解率、溶液产出率和分解槽单位产能。",null,"仅凭题面数据不足以唯一确定三个量：还需教材给定的αₖ与分解率关系、溶液产出率公式及分解槽有效容积/晶种量等参数。常用分解率形式可按(αₖ₁−αₖ₂)/αₖ₁×100%估算，约56.47%；其余需课程公式与设备参数。","关键：α比值变化估算分解率=(3.40−1.48)/3.40×100%=56.47%。溶液产出率和单位产能的定义/必要参数未在题面完整给出，不能可靠自动算出。",["56.47","56.5"]],
+["计算","矿石含Al₂O₃ 75%、SiO₂ 10%、Fe₂O₃ 10%、TiO₂ 2%；赤泥中Al₂O₃和Fe₂O₃分别8%、5%，计算实际溶出率和相对溶出率。",null,"题面未给赤泥产率/质量，无法唯一求出实际溶出率。若按惰性Fe₂O₃守恒估算赤泥量：每100 kg矿含Fe₂O₃ 10 kg，赤泥量=10/0.05=200 kg，赤泥带走Al₂O₃=16 kg，实际溶出率=(75−16)/75×100%=78.67%。理论溶出率还需矿物组成或硅造成的理论损失口径，故相对溶出率无法唯一确定。","按Fe₂O₃守恒得赤泥量约200 kg，Al₂O₃损失16 kg，实际溶出率约78.67%。相对溶出率需理论溶出率/课程规定的可溶氧化铝基准，题面数据不足。",["78.67","78.7"]]
+]},
+{name:"习题 六",q:[
+["填空","金属铝的化学符号是＿＿，氧化铝的化学式是＿＿。",null,"Al；Al₂O₃","金属铝元素符号Al，氧化铝为Al₂O₃。",["al,al2o3","al; al2o3","al al2o3"]],
+["填空","拜耳法由德国化学家＿＿发明并因此得名。",null,"拜耳（Karl Josef Bayer）","拜耳法以奥地利/德国化学家卡尔·约瑟夫·拜耳命名。",["拜耳","bayer"]],
+["填空","铝土矿主要含铝矿物有三水铝石、一水软铝石和＿＿。",null,"一水硬铝石","铝土矿三类主要含铝矿物为三水铝石、一水软铝石和一水硬铝石。",["一水硬铝石"]],
+["填空","铝酸钠的化学式可写作＿＿。",null,"NaAlO₂","常用表示法为NaAlO₂；水溶液中也常以水合离子形式表达。",["naalo2","naalo₂"]],
+["填空","晶种分解析出的氢氧化铝经＿＿（高温处理）后得到氧化铝。",null,"焙烧（煅烧）","氢氧化铝经高温焙烧/煅烧脱水得到氧化铝。",["焙烧","煅烧"]],
+["填空","氧化铝按物理形态常分为＿＿状、中间状和＿＿状。",null,"砂；粉","常分为砂状、中间状和粉状（面粉状）氧化铝。",["砂,粉","砂状,粉状"]],
+["填空","联合法按流程组合方式分为＿＿联合法和＿＿联合法。",null,"串联；并联","联合法常分为串联联合法和并联联合法。",["串联,并联","串联联合法,并联联合法"]],
+["单选","金属铝的熔点约为（ ）。",["660℃","1064℃","1538℃","2050℃"],0,"铝熔点约660℃。"],
+["单选","三水铝石Al(OH)₃相当于Al₂O₃结合了（ ）个结晶水。",["1","2","3","不含结晶水"],2,"2Al(OH)₃可写为Al₂O₃·3H₂O。"],
+["单选","拜耳法溶出铝土矿所使用的介质是（ ）。",["苛性钠（碱）溶液","清水","盐酸","酒精"],0,"拜耳法以苛性钠溶液溶出氧化铝。"],
+["单选","下列物质中属于两性氧化物的是（ ）。",["CaO","Al₂O₃","CO₂","SO₂"],1,"Al₂O₃既能与强酸反应，也能与强碱反应。"],
+["单选","脱硅工序的主要作用是除去溶液中的（ ）。",["铁","硅","钙","钠"],1,"脱硅主要降低铝酸钠溶液中的SiO₂。"],
+["单选","现代电解铝工业优先选用的氧化铝类型是（ ）。",["砂状氧化铝","粉状氧化铝","面粉状氧化铝","没有要求"],0,"砂状氧化铝流动性、溶解性和操作性能较好，是现代电解铝优选产品。"],
+["单选","拜耳法中赤泥与铝酸钠溶液的分离常用（ ）。",["沉降槽（沉降、过滤）","蒸发器","分解槽","回转窑"],0,"赤泥与溶液主要经沉降和过滤完成液固分离。"],
+["单选","母液蒸发的主要目的是（ ）。",["浓缩溶液、维持系统水量和碱浓度平衡","除去氧化铝","加入氢氧化铝","降低温度"],0,"蒸发用于排出多余水分并维持循环液的水量、碱浓度平衡。"],
+["单选","处理高铝硅比的优质铝土矿，通常首选（ ）。",["拜耳法","烧结法","氯化法","电热法"],0,"高铝硅比矿石适合拜耳法处理。"],
+["单选","氢氧化铝焙烧后的主要产物是（ ）。",["氧化铝和水","铝和氧气","铝酸钠","赤泥"],0,"焙烧脱除结构水，生成氧化铝和水蒸气。"],
+["判断","铝化学性质活泼，在自然界中主要以化合态存在。",["正确","错误"],0,"铝易与氧等元素形成稳定化合物，天然金属铝极少。"],
+["判断","三水铝石比一水硬铝石需要更高的溶出温度。",["正确","错误"],1,"三水铝石较易溶出，所需温度低于一水硬铝石。"],
+["判断","氧化铝的密度大于金属铝。",["正确","错误"],1,"氧化铝密度约3.9–4.0 g/cm³，金属铝约2.7 g/cm³。"],
+["判断","拜耳法母液一次性使用后直接排放，不循环。",["正确","错误"],1,"母液经调节、蒸发后返回流程循环使用。"],
+["判断","铝硅比为10的铝土矿比铝硅比为5的铝土矿质量好。",["正确","错误"],0,"在其他条件相近时，铝硅比越高，矿石质量通常越好。"],
+["判断","赤泥因含碱而呈碱性。",["正确","错误"],0,"赤泥夹带碱液，通常呈强碱性。"],
+["判断","烧结法需要在高温下将生料烧成熟料。",["正确","错误"],0,"烧结法核心之一是高温烧结生料形成熟料。"],
+["判断","晶种分解时温度越高，分解效果一定越好。",["正确","错误"],1,"降温通常提高过饱和度，有利析出；温度并非越高越好。"],
+["判断","氧化铝熔点高，可用作耐火材料。",["正确","错误"],0,"高熔点和化学稳定性使氧化铝可用于耐火材料。"],
+["判断","拜耳法中硅杂质会造成苛性碱和氧化铝的损失。",["正确","错误"],0,"硅与碱及铝酸钠作用生成含硅固相，会带来碱和氧化铝损失。"],
+["简答","请按顺序写出拜耳法生产氧化铝的主要工序（至少5个）。",null,"铝土矿破碎/磨矿与配料制浆→高压溶出→赤泥分离洗涤→脱硅/精液制备→晶种分解→氢氧化铝分离洗涤→焙烧→母液蒸发循环。","顺序要点：矿浆制备、溶出、赤泥分离洗涤、脱硅、晶种分解、氢氧化铝分离、焙烧；母液蒸发后循环。",["溶出","赤泥","分解","焙烧"]],
+["简答","三水铝石与一水硬铝石在溶出难易上有何不同？原因是什么？",null,"三水铝石较易溶出，所需温度和碱浓度较低；一水硬铝石晶体结构更致密稳定，溶出困难，需更高温度、压力和较强溶出条件。","需比较难易并解释晶体结构/化学稳定性差异。",["三水","易","硬铝石","难"]],
+["简答","什么是赤泥？应如何处理与处置？",null,"赤泥是铝土矿碱法溶出后分离出的不溶性残渣。应进行浓缩、洗涤和安全堆存，控制渗滤液与扬尘，并开展综合利用；不得随意排放。","定义+安全处置要点：洗涤回收碱、规范防渗堆存、监控环境、资源化利用。",["残渣","堆存","利用"]],
+["计算","某铝土矿Al₂O₃含量55%、SiO₂含量5%，求铝硅比A/S。",null,"11","A/S=55÷5=11。",["11","11:1"]],
+["流程","补全拜耳法：破碎配料→＿＿→赤泥分离洗涤→＿＿→氢氧化铝分离→＿＿→成品氧化铝；母液经＿＿返回循环。",null,"高压溶出；脱硅/精液制备；焙烧；蒸发","流程顺序：溶出、赤泥分离洗涤、脱硅、分解及氢氧化铝分离、焙烧；母液蒸发后循环。",["溶出,脱硅,焙烧,蒸发","高压溶出,脱硅,焙烧,蒸发"]]
+]},
+{name:"习题课（三）",q:[
+["多选","衡量种分作业效果的主要指标是（ ）。",["AH的质量","分解率","分解槽单位产能","产出率","搅拌强度"],[0,1,2,3],"种分效果通常用氢氧化铝质量、分解率、产出率和槽单位产能衡量；搅拌强度是操作条件，不是效果指标。"],
+["多选","竖式石灰炉沿高度分为以下几个区段（ ）。",["烘干区","预热区","煅烧区","冷却区","分解区"],[0,1,2,3],"典型石灰竖窑包括烘干、预热、煅烧和冷却区。"],
+["多选","沉降槽内物料突然跑浑，应采取的措施有（ ）。",["拉大底流并检查疏通底流；絮凝剂中断立即处理","拉小底流","加大进料量","检查絮凝剂供应","减少进料量"],[0,3,4],"跑浑时应检查底流是否堵塞、絮凝剂是否中断，并适当降低进料负荷；不宜盲目增大进料。"],
+["多选","氧化铝生产中通常用来反映消耗指标水平的三项指标是（ ）。",["氧化铝总回收率","碱耗","铝硅比","工艺能耗","铁铝比"],[0,1,3],"总回收率、碱耗和工艺能耗体现生产消耗及回收水平。"],
+["多选","拜耳法生产氧化铝主要包括以下工序（ ）。",["原矿浆制备","熟料烧结","溶出","赤泥分离与洗涤","晶种分解"],[0,2,3,4],"拜耳法包括矿浆制备、溶出、赤泥分离洗涤、晶种分解等；熟料烧结属烧结法。"],
+["多选","烧结法生产氧化铝主要包括（ ）等工序。",["生料浆制备","熟料烧结","高压溶出","粗液脱硅","精液分解"],[0,1,3,4],"烧结法包括生料浆制备、熟料烧结、熟料溶出/粗液脱硅和精液分解，不以高压溶出为核心。"],
+["多选","生料加煤的作用是（ ）。",["排硫","提高熟料窑的产能","降低碱耗","改善赤泥沉降性能"],[1,2],"加煤可提供热量/还原性气氛并改善熟料烧成条件，通常有助于提高窑产能、降低碱耗；具体答案依课程口径。"],
+["多选","赤泥洗涤的目的是为了回收（ ）。",["Al₂O₃","Na₂O","硅渣","氧化铁","SiO₂"],[0,1],"洗涤回收赤泥附液中的氧化铝和氧化钠（碱）。"],
+["判断","将种子分成粗细两种，细种先加入高温附聚，粗种后加入长大，称为二段分解。",["正确","错误"],0,"二段分解通常将附聚与长大分段进行，按题干描述判断为正确。"],
+["判断","烧结法生料加煤的主要目的是提高烧结温度。",["正确","错误"],1,"加煤主要用于调节烧成气氛、供热及改善熟料质量等，不能简单归结为提高烧结温度。"],
+["判断","氢氧化铝分解槽、赤泥洗涤沉降槽、自蒸发器、矿浆预脱硅槽内壁的结疤成分相同。",["正确","错误"],1,"不同工序的溶液组成和条件不同，结疤成分并不相同。"],
+["判断","熟料溶出过程中，延长溶出时间可显著提高氧化铝溶出率。",["正确","错误"],1,"溶出达到平衡/适宜时间后，继续延长通常提升有限，且可能带来副反应。"],
+["判断","精液的硅量指数越高，分解率控制越低。",["正确","错误"],1,"硅量指数高表示相对含硅少，通常有利于分解与产品质量，并非必然要求分解率更低。"],
+["判断","熟料烧结温度越高，熟料的标准溶出率就越高。",["正确","错误"],1,"烧结温度存在适宜范围，过高会导致过烧或矿相变化，不是越高越好。"],
+["判断","FeO是碱法处理铝土矿制取氧化铝过程中的最有害杂质。",["正确","错误"],1,"二氧化硅通常是碱法氧化铝生产中主要且危害较大的杂质。"],
+["判断","随赤泥附液带走而损失的碱和氧化铝，叫做赤泥附液损失。",["正确","错误"],0,"该名称指赤泥夹带液相导致的碱和氧化铝损失。"],
+["判断","熟料中的原硅酸钙主要类型为γ-2CaO·SiO₂。",["正确","错误"],1,"工业熟料中有利的原硅酸钙相通常以β型为主；γ型易粉化，非主要有利类型。"],
+["判断","降低氧化铝生产能耗的途径之一是优化工艺指标，尤其提高拜耳法循环效率、提高烧结法熟料铝硅比。",["正确","错误"],0,"提高循环效率与熟料质量指标有助于降低单位产品能耗。"],
+["判断","一水软铝石是氧化铝水合物中化学性质最稳定的化合物。",["正确","错误"],1,"一水硬铝石通常更难溶、结构更稳定；此处命题将一水软铝石称为最稳定不正确。"],
+["判断","钙硅渣的溶解度比钠硅渣的溶解度更大。",["正确","错误"],1,"钙硅渣通常比钠硅渣难溶，溶解度更小。"],
+["判断","真空蒸发的目的是降低溶液的沸点。",["正确","错误"],0,"降低压力会降低沸点，可在较低温度下蒸发。"],
+["判断","熟料的氧化铝标准溶出率一般都低于其净溶出率。",["正确","错误"],0,"净溶出率扣除或校正部分影响后，通常高于标准溶出率。"],
+["判断","铝酸钠溶液中Al₂O₃浓度越高，则溶液稳定性越小。",["正确","错误"],0,"其他条件相同，氧化铝浓度升高会提高过饱和倾向，稳定性下降。"],
+["判断","用于熟料溶出的碱液中含一定浓度Na₂CO₃，可抑制水化石榴石生成、赤泥膨胀并改善沉降性能。",["正确","错误"],0,"碳酸钠可影响钙铝硅酸盐相生成及赤泥性质，有助于改善相关操作性能。"],
+["判断","钙硅渣的溶解度比钠硅渣的溶解度更小。",["正确","错误"],0,"钙硅渣通常较难溶，溶解度较小。"],
+["判断","真空蒸发的目的是降低溶液的沸点。",["正确","错误"],0,"真空降低压力，从而降低沸点。"],
+["判断","熟料的氧化铝标准溶出率一般都低于其净溶出率。",["正确","错误"],0,"标准溶出率通常低于经校正的净溶出率。"],
+["判断","在氢氧化铝分解过程中，分解温度高、过饱和度大有利于晶体长大。",["正确","错误"],1,"较低温度和合适过饱和度有利于分解；过高过饱和度易成核，未必有利于晶体长大。"]
+]}
+];
+
+const $=s=>document.querySelector(s), select=$("#setSelect"), questionEl=$("#question"), area=$("#answerArea"), result=$("#result"), hint=$("#hint");
+let setIndex=0, index=0, answers={}, checked={}, mistakes={};
+const storeKey="alumina-quiz-progress-v1";
+try{const saved=JSON.parse(localStorage.getItem(storeKey)||"{}");answers=saved.answers||{};checked=saved.checked||{};mistakes=saved.mistakes||{};}catch{}
+sets.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s.name+"（"+s.q.length+"题）";select.append(o)});
+function key(){return setIndex+":"+index}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify({answers,checked,mistakes}))}catch{}}
+function updateWrongCount(){ $("#openWrong").textContent=`错题本（${Object.keys(mistakes).length}）` }
+function progress(){const ks=sets[setIndex].q.map((_,i)=>setIndex+":"+i), done=ks.filter(k=>checked[k]).length;$("#stats").textContent=`第 ${index+1}/${sets[setIndex].q.length} 题 · 已完成 ${done} 题`;$("#bar").style.width=(done/sets[setIndex].q.length*100)+"%"}
+function render(){
+  $("#quiz").classList.remove("hidden");$("#summary").classList.add("hidden");$("#wrongBook").classList.add("hidden");
+  const q=sets[setIndex].q[index];$("#meta").textContent=`${sets[setIndex].name} · ${q[0]}题 · ${index+1} / ${sets[setIndex].q.length}`;
+  questionEl.textContent=q[1];area.replaceChildren();hint.textContent="";result.className="result";result.textContent="";
+  const saved=answers[key()];
+  if(q[0]==="单选"||q[0]==="判断"){
+    const box=document.createElement("div");box.className="options";
+    q[2].forEach((text,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="radio";input.name="answer";input.value=i;if(saved===i)input.checked=true;label.append(input,document.createTextNode(text));box.append(label)});area.append(box);
+  }else if(q[0]==="多选"){
+    const box=document.createElement("div");box.className="options";const selected=Array.isArray(saved)?saved:[];
+    q[2].forEach((text,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="checkbox";input.name="answer";input.value=i;if(selected.includes(i))input.checked=true;label.append(input,document.createTextNode(text));box.append(label)});area.append(box);hint.textContent="可选择多个选项。";
+  }else{
+    const input=document.createElement("textarea");input.id="freeAnswer";input.placeholder=q[0]==="简答"?"写下你的答案，再提交查看参考要点。":"输入答案；多个空按顺序用分号隔开。";input.value=typeof saved==="string"?saved:"";area.append(input);
+    if(q[0]==="简答")hint.textContent="简答题将按关键词辅助判定，同时展示参考答案；表达方式不同也可按要点自查。";
+  }
+  if(checked[key()])showResult(q,answers[key()],true);
+  $("#prev").disabled=index===0;$("#next").textContent=index===sets[setIndex].q.length-1?"查看本套结果 →":"下一题 →";progress();
+}
+function normalize(s){return String(s??"").toLowerCase().replace(/[\s，,。；;：:（）()％%℃]/g,"").replace(/al₂o₃/g,"al2o3").replace(/sio₂/g,"sio2").replace(/na₂o/g,"na2o")}
+function getAnswer(q){
+ if(q[0]==="单选"||q[0]==="判断"){const n=document.querySelector('input[name="answer"]:checked');return n?Number(n.value):null}
+ if(q[0]==="多选")return [...document.querySelectorAll('input[name="answer"]:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b);
+ return $("#freeAnswer")?.value.trim()||"";
+}
+function equalAnswer(q,a){
+ if(q[0]==="单选"||q[0]==="判断")return a===q[3];
+ if(q[0]==="多选")return Array.isArray(a)&&a.length===q[3].length&&a.every((v,i)=>v===q[3][i]);
+ if(!a)return false;
+ const normalized=normalize(a), valid=(q[5]||[q[3]]).map(normalize);
+ if(valid.includes(normalized))return true;
+ const nums=String(q[3]).match(/-?\d+(?:\.\d+)?/g), given=normalized.match(/-?\d+(?:\.\d+)?/g);
+ if(q[0]==="计算"&&nums&&given)return Math.abs(Number(nums[0])-Number(given[0]))<0.02;
+ if(q[0]==="简答"||q[0]==="流程"){
+   const words=q[5]||[];
+   return words.length>0&&words.filter(w=>normalized.includes(normalize(w))).length>=Math.ceil(words.length*.7);
+ }
+ return false;
+}
+function optionText(q,a){if(a==null)return"未作答";if(Array.isArray(a))return a.map(i=>String.fromCharCode(65+i)).join("、");if(typeof a==="number")return String.fromCharCode(65+a)+"、"+q[2][a];return a}
+function answerDescription(q,a){
+ if(a==null)return"未作答";
+ if(Array.isArray(a))return a.map(i=>String.fromCharCode(65+i)+"、"+q[2][i]).join("；");
+ if(typeof a==="number")return String.fromCharCode(65+a)+"、"+q[2][a];
+ return String(a);
+}
+function showResult(q,a,fromSaved=false){
+ result.className="result show";const pass=equalAnswer(q,a);
+ if(q[0]==="简答"||q[0]==="流程"){
+   result.classList.add(pass?"good":"neutral");result.innerHTML=`<strong>${pass?"要点基本完整":"参考答案与自查要点"}</strong><div>${q[4]}</div>`;
+ }else{
+   result.classList.add(pass?"good":"bad");result.innerHTML=`<strong>${pass?"回答正确 ✓":"回答不正确 ✗"}${fromSaved?"（已保存）":""}</strong><div>你的答案：${escapeHtml(optionText(q,a))}</div><div>正确答案：${escapeHtml(optionText(q,q[3]))}</div><div>${escapeHtml(q[4])}</div>`;
+ }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("#check").addEventListener("click",()=>{const q=sets[setIndex].q[index],a=getAnswer(q);if(a===null||a===""){hint.textContent="请先作答，再提交。";return}answers[key()]=a;checked[key()]=true;if(equalAnswer(q,a))delete mistakes[key()];else mistakes[key()]={answer:a};save();showResult(q,a);progress();updateWrongCount()});
+$("#prev").addEventListener("click",()=>{if(index>0){index--;render()}});
+$("#next").addEventListener("click",()=>{if(index<sets[setIndex].q.length-1){index++;render()}else summary()});
+select.addEventListener("change",()=>{setIndex=Number(select.value);index=0;render()});
+$("#openWrong").addEventListener("click",renderWrongBook);
+$("#restart").addEventListener("click",()=>{sets[setIndex].q.forEach((_,i)=>{delete answers[setIndex+":"+i];delete checked[setIndex+":"+i]});index=0;save();render()});
+function renderWrongBook(){
+ $("#quiz").classList.add("hidden");$("#summary").classList.add("hidden");const book=$("#wrongBook");book.classList.remove("hidden");book.replaceChildren();
+ const title=document.createElement("h2");title.textContent=`错题本（${Object.keys(mistakes).length}题）`;book.append(title);
+ const intro=document.createElement("p");intro.className="hint";intro.textContent="答错后自动收录；重做答对会自动移出，也可以手动移除。错题保存在当前浏览器。";book.append(intro);
+ const entries=Object.entries(mistakes).sort(([a],[b])=>{const [as,aq]=a.split(":").map(Number),[bs,bq]=b.split(":").map(Number);return as-bs||aq-bq});
+ if(entries.length===0){const empty=document.createElement("p");empty.textContent="目前没有错题，继续保持！";book.append(empty)}
+ entries.forEach(([id,record])=>{
+  const [si,qi]=id.split(":").map(Number),q=sets[si]?.q[qi];if(!q)return;
+  const row=document.createElement("div");row.className="summary-row";
+  const label=document.createElement("b");label.textContent=`${sets[si].name} · 第 ${qi+1} 题 · ${q[0]}`;row.append(label);
+  const prompt=document.createElement("p");prompt.textContent=q[1];row.append(prompt);
+  const wrong=document.createElement("p");wrong.textContent="上次作答："+answerDescription(q,record.answer);row.append(wrong);
+  const correct=document.createElement("p");correct.textContent="参考答案："+answerDescription(q,q[3]);row.append(correct);
+  const explanation=document.createElement("p");explanation.textContent=q[4];row.append(explanation);
+  const redo=document.createElement("button");redo.className="primary";redo.textContent="重做此题";redo.onclick=()=>{setIndex=si;select.value=String(si);index=qi;render()};row.append(redo);
+  const remove=document.createElement("button");remove.className="secondary";remove.textContent="移出错题本";remove.style.marginLeft="8px";remove.onclick=()=>{delete mistakes[id];save();updateWrongCount();renderWrongBook()};row.append(remove);
+  book.append(row);
+ });
+ $("#stats").textContent=`错题本 · ${entries.length} 题`;$("#bar").style.width="0%";
+}
+function summary(){const qs=sets[setIndex].q, keys=qs.map((_,i)=>setIndex+":"+i), done=keys.filter(k=>checked[k]).length, objective=qs.map((q,i)=>({q,i})).filter(x=>["单选","判断","多选"].includes(x.q[0])), right=objective.filter(x=>equalAnswer(x.q,answers[setIndex+":"+x.i])).length;
+ $("#quiz").classList.add("hidden");const s=$("#summary");s.classList.remove("hidden");s.innerHTML=`<div class="summary"><h2>${escapeHtml(sets[setIndex].name)} · 练习结果</h2><p>已完成 ${done}/${qs.length} 题；客观题正确 ${right}/${objective.length}。主观题请依据参考要点自查。</p><div id="review"></div><button id="continue" class="primary">回到第1题</button></div>`;
+ const list=$("#review");qs.forEach((q,i)=>{const row=document.createElement("div");row.className="summary-row";row.innerHTML=`<b>${i+1}. ${escapeHtml(q[1])}</b><br>${checked[setIndex+":"+i]?"已作答":"未作答"} · ${escapeHtml(q[0])}`;const b=document.createElement("button");b.className="secondary";b.textContent="查看/作答";b.onclick=()=>{index=i;render()};row.append(document.createElement("br"),b);list.append(row)});$("#continue").onclick=()=>{index=0;render()};$("#stats").textContent=`本套练习完成 ${done}/${qs.length}`;$("#bar").style.width=(done/qs.length*100)+"%";
+}
+document.addEventListener("keydown",e=>{if(e.target.matches("textarea,input,select")){if(e.key==="Enter"&&!e.shiftKey&&e.target.tagName==="TEXTAREA"){e.preventDefault();$("#check").click()}return}if(e.key==="ArrowRight")$("#next").click();if(e.key==="ArrowLeft")$("#prev").click();if(e.key==="Enter")$("#check").click()});
+render();
+updateWrongCount();
+</script>
+</body>
+</html>
